@@ -153,79 +153,170 @@ function textTexture(text, w = 1024, h = 256, color = '#1E5BD8') {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
+/* rounded box: rounded in the XY plane, extruded along Z (small bevel) */
+function rbox(w, h, d, r, material, x = 0, y = 0, z = 0, parent) {
+  const sh = roundedRect(w - 0.04, h - 0.04, Math.min(r, (w - 0.04) / 2, (h - 0.04) / 2));
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.001, d - 0.04), bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 6 });
+  geo.translate(0, 0, -(d - 0.04) / 2);
+  const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  if (parent) parent.add(m);
+  return m;
+}
+function rod(x1, y1, z1, x2, y2, z2, r, material, parent) {
+  const a = new THREE.Vector3(x1, y1, z1), b = new THREE.Vector3(x2, y2, z2), len = a.distanceTo(b);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), material);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  m.castShadow = true; if (parent) parent.add(m); return m;
+}
+const M2 = {
+  rubber: mat(0x1c2029, { roughness: 0.95 }), glassV: mat(0x27406b, { roughness: 0.12, metalness: 0.3 }),
+  chrome: mat(0xe3e8ef, { roughness: 0.25, metalness: 0.85 }), vanWhite: mat(0xfafbfd, { roughness: 0.42, metalness: 0.05 }),
+  seam: mat(0xc3cad6, { roughness: 0.8 }), lampW: mat(0xfff6d8, { emissive: 0xffeeb0, emissiveIntensity: 0.5 }),
+  lampR: mat(0xd94a3a, { emissive: 0x8a1a10, emissiveIntensity: 0.4 }), lampO: mat(0xf0a020, { emissive: 0x9a5a00, emissiveIntensity: 0.3 }),
+  blueGloss: mat(0x1e5bd8, { roughness: 0.35, metalness: 0.15 }),
+};
+function logoTexture(w = 1024, h = 256) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#1E5BD8';
+  const r = 34, s = 188, x = 14, y = (h - s) / 2;      // brand mark: rounded square with H
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + s, y, x + s, y + s, r); ctx.arcTo(x + s, y + s, x, y + s, r); ctx.arcTo(x, y + s, x, y, r); ctx.arcTo(x, y, x + s, y, r); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '800 150px Manrope, Inter, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', x + s / 2, h / 2 + 8);
+  ctx.fillStyle = '#1E5BD8'; ctx.textAlign = 'left'; ctx.font = '800 104px Manrope, Inter, Arial, sans-serif'; ctx.fillText('Habchi', x + s + 26, h / 2 - 34);
+  ctx.font = '700 104px Manrope, Inter, Arial, sans-serif'; ctx.fillStyle = '#0E2A5C'; ctx.fillText('Express', x + s + 26, h / 2 + 62);
+  const t = new THREE.CanvasTexture(ctx.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
 function makeVan() {
   const g = group('van-model');
-  const profile = new THREE.Shape();
-  profile.moveTo(-1.9, 0.38); profile.lineTo(1.52, 0.38); profile.lineTo(1.56, 0.85); profile.lineTo(1.3, 1.0);
-  profile.lineTo(0.9, 1.75); profile.lineTo(0.62, 1.95); profile.lineTo(-1.82, 1.95); profile.lineTo(-1.9, 1.85); profile.closePath();
-  const geo = new THREE.ExtrudeGeometry(profile, { depth: 1.56, bevelEnabled: false });
-  geo.translate(0, 0, -0.78);
-  const body = new THREE.Mesh(geo, M.white); body.castShadow = true; body.receiveShadow = true; g.add(body);
-  // lower skirt + bumper
-  box(3.5, 0.18, 1.5, M.dark, -0.15, 0.4, 0, g);
-  box(0.1, 0.16, 1.5, M.steel, 1.6, 0.5, 0, g);
-  // windshield + side windows
-  const ws = box(0.03, 0.88, 1.38, M.glassDark, 1.1, 1.38, 0, g); ws.rotation.z = 0.48;
-  [-1, 1].forEach((s) => {
-    const sw = new THREE.Shape(); sw.moveTo(0.62, 1.1); sw.lineTo(1.2, 1.1); sw.lineTo(0.96, 1.68); sw.lineTo(0.66, 1.68); sw.closePath();
-    const wg = new THREE.Mesh(new THREE.ExtrudeGeometry(sw, { depth: 0.02, bevelEnabled: false }), M.glassDark);
-    wg.position.z = s * 0.78 - (s > 0 ? 0 : 0.02); g.add(wg);
+  // body: side profile with softened corners, extruded with a bevel
+  const P = new THREE.Shape();
+  P.moveTo(-1.84, 0.4); P.lineTo(1.46, 0.4); P.quadraticCurveTo(1.58, 0.42, 1.58, 0.56); P.lineTo(1.58, 0.84); P.quadraticCurveTo(1.57, 0.96, 1.46, 1.0);
+  P.lineTo(1.3, 1.03); P.lineTo(0.9, 1.72); P.quadraticCurveTo(0.84, 1.88, 0.68, 1.9); P.lineTo(-1.74, 1.9); P.quadraticCurveTo(-1.86, 1.89, -1.87, 1.76); P.lineTo(-1.87, 0.5); P.quadraticCurveTo(-1.87, 0.4, -1.84, 0.4);
+  const bg = new THREE.ExtrudeGeometry(P, { depth: 1.46, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3, curveSegments: 8 });
+  bg.translate(0, 0, -0.73);
+  const body = new THREE.Mesh(bg, M2.vanWhite); body.castShadow = true; body.receiveShadow = true; g.add(body);
+  // underbody + bumpers
+  box(3.3, 0.16, 1.4, M.dark, -0.1, 0.42, 0, g);
+  rbox(0.16, 0.2, 1.58, 0.06, M2.chrome, 1.62, 0.52, 0, g);
+  rbox(0.14, 0.2, 1.58, 0.05, M.dark, -1.9, 0.55, 0, g);
+  box(0.02, 0.05, 0.9, M.dark, 1.585, 0.9, 0, g);                          // front grille
+  box(0.02, 0.18, 0.9, M.dark, 1.592, 0.74, 0, g);
+  // brand mark on the nose
+  const noseMark = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.09), new THREE.MeshBasicMaterial({ map: logoTexture(), transparent: true }));
+  noseMark.rotation.y = Math.PI / 2; noseMark.position.set(1.596, 0.9, 0); g.add(noseMark);
+  // glazing: raked windscreen + side windows with frames
+  const ws = rbox(0.04, 0.8, 1.3, 0.04, M2.glassV, 1.09, 1.38, 0, g); ws.rotation.z = 0.52;
+  [-1, 1].forEach((sd) => {
+    const sw = new THREE.Shape(); sw.moveTo(0.56, 1.1); sw.lineTo(1.2, 1.1); sw.lineTo(0.95, 1.66); sw.lineTo(0.62, 1.66); sw.closePath();
+    const wg = new THREE.Mesh(new THREE.ExtrudeGeometry(sw, { depth: 0.03, bevelEnabled: false }), M2.glassV);
+    wg.position.z = sd > 0 ? 0.785 : -0.815; g.add(wg);
+    // cab door seams + handle
+    box(0.012, 0.62, 0.012, M2.seam, 0.5, 0.82, sd * 0.79, g); box(0.012, 0.62, 0.012, M2.seam, 1.24, 0.82, sd * 0.79, g);
+    box(0.012, 0.012, 0.012, M2.seam, 0.88, 1.12, sd * 0.79, g);
+    box(0.14, 0.03, 0.04, M2.chrome, 0.62, 1.0, sd * 0.8, g);
+    // wing mirror
+    rod(1.1, 1.3, sd * 0.74, 1.14, 1.34, sd * 0.9, 0.012, M.dark, g);
+    rbox(0.07, 0.2, 0.05, 0.025, M.dark, 1.14, 1.32, sd * 0.93, g);
+    // wheel arch trims + fuel/side marker
+    [[-1.1], [1.0]].forEach(([x]) => { const arch = cyl(0.41, 0.41, 0.03, M.dark, x, 0.32, sd * 0.78, g, 24); arch.rotation.x = Math.PI / 2; });
+    // lower blue band (both sides)
+    rbox(2.75, 0.13, 0.03, 0.03, M2.blueGloss, -0.35, 0.66, sd * 0.785, g);
+    box(0.4, 0.13, 0.03, M2.blueGloss, 1.28, 0.66, sd * 0.785, g);
   });
-  // blue stripe + lettering (both sides)
-  const stripeMat = M.blue;
-  [-1, 1].forEach((s) => {
-    box(2.3, 0.12, 0.02, stripeMat, -0.7, 0.62, s * 0.785, g);
-  });
-  const texR = textTexture('Habchi Express'), texL = textTexture('Habchi Express');
-  const labelR = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), new THREE.MeshBasicMaterial({ map: texR, transparent: true }));
-  labelR.position.set(-0.75, 1.25, 0.787); g.add(labelR);
-  const labelL = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.29), new THREE.MeshBasicMaterial({ map: texL, transparent: true }));
-  labelL.position.set(-0.28, 1.2, -0.787); labelL.rotation.y = Math.PI; g.add(labelL);
-  // loading opening on the house side (-z)
-  const door = box(0.85, 0.95, 0.03, M.dark, -1.35, 1.12, -0.785, g); door.name = 'van-door';
+  // lettering/logo: big on the road side (+z), smaller beside the loading opening on the house side (-z)
+  const labelR = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), new THREE.MeshBasicMaterial({ map: logoTexture(), transparent: true }));
+  labelR.position.set(-0.55, 1.25, 0.8); g.add(labelR);
+  const labelL = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.275), new THREE.MeshBasicMaterial({ map: logoTexture(), transparent: true }));
+  labelL.position.set(-0.28, 1.22, -0.8); labelL.rotation.y = Math.PI; g.add(labelL);
+  // loading opening (house side) with a frame and a lit interior
+  const door = box(0.85, 0.95, 0.03, M.dark, -1.3, 1.12, -0.79, g); door.name = 'van-door';
+  box(0.9, 0.04, 0.05, M2.chrome, -1.3, 0.62, -0.8, g); box(0.9, 0.03, 0.05, M2.seam, -1.3, 1.62, -0.8, g);
+  box(0.04, 1.0, 0.05, M2.seam, -1.76, 1.12, -0.8, g); box(0.04, 1.0, 0.05, M2.seam, -0.84, 1.12, -0.8, g);
   // lights
-  box(0.04, 0.12, 0.2, mat(0xfff2c2, { emissive: 0xffe9a0, emissiveIntensity: 0.4 }), 1.55, 0.72, 0.5, g);
-  box(0.04, 0.12, 0.2, mat(0xfff2c2, { emissive: 0xffe9a0, emissiveIntensity: 0.4 }), 1.55, 0.72, -0.5, g);
-  box(0.03, 0.1, 0.18, mat(0xd94a3a), -1.9, 0.75, 0.6, g); box(0.03, 0.1, 0.18, mat(0xd94a3a), -1.9, 0.75, -0.6, g);
-  // wheels (spin groups)
+  [-1, 1].forEach((sd) => {
+    rbox(0.05, 0.13, 0.26, 0.04, M2.lampW, 1.6, 0.9, sd * 0.56, g);
+    rbox(0.05, 0.05, 0.14, 0.02, M2.lampO, 1.6, 0.78, sd * 0.7, g);
+    rbox(0.05, 0.3, 0.1, 0.03, M2.lampR, -1.9, 0.98, sd * 0.68, g);
+    rbox(0.05, 0.14, 0.12, 0.03, M2.lampR, -1.92, 0.62, sd * 0.62, g);
+  });
+  box(0.02, 0.1, 0.34, M2.chrome, -1.93, 0.5, 0, g);                       // rear step / plate area
+  box(0.012, 1.3, 0.012, M2.seam, -1.885, 1.2, 0, g);                        // rear door split
+  // roof: rails + the stowed aluminium ladder (the lift's ladder is on the van roof too)
+  [-0.34, 0.34].forEach((sd) => { box(2.5, 0.04, 0.04, M2.chrome, -0.6, 1.99, sd, g); [-1.6, -0.3, 0.9].forEach((x) => box(0.05, 0.1, 0.05, M2.chrome, x, 1.95, sd, g)); });
+  for (let i = 0; i < 9; i++) box(0.03, 0.03, 0.74, M2.chrome, -1.65 + i * 0.3, 2.02, 0, g);
+  box(0.28, 0.07, 0.5, M2.blueGloss, 0.2, 1.93, 0, g);                       // roof beacon base
+  // wheels
   g.userData.wheels = [];
   [[-1.1, 0.78], [-1.1, -0.78], [1.0, 0.78], [1.0, -0.78]].forEach(([x, z]) => {
     const w = group('wheel', g); w.position.set(x, 0.32, z);
-    const tire = cyl(0.32, 0.32, 0.22, M.dark, 0, 0, 0, w, 20); tire.rotation.x = Math.PI / 2;
-    const hub = cyl(0.17, 0.17, 0.24, M.steel, 0, 0, 0, w, 12); hub.rotation.x = Math.PI / 2;
-    box(0.05, 0.3, 0.26, M.steel, 0, 0, 0, w);
+    const tire = cyl(0.32, 0.32, 0.22, M2.rubber, 0, 0, 0, w, 28); tire.rotation.x = Math.PI / 2;
+    const rim = cyl(0.2, 0.2, 0.235, M2.chrome, 0, 0, 0, w, 18); rim.rotation.x = Math.PI / 2;
+    const cap = cyl(0.07, 0.07, 0.25, M.dark, 0, 0, 0, w, 10); cap.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 5; i++) { const sp = box(0.04, 0.34, 0.24, M2.chrome, 0, 0, 0, w); sp.rotation.z = (i * Math.PI) / 5; }
     g.userData.wheels.push(w);
   });
   return g;
 }
 
-/* Furniture lift on a trailer. Named nodes (mast, upper, outrigger*) are what the
+/* Furniture lift on a trailer. Named nodes (mast, upper, outrigger*, platform) are what the
    timeline animates; a GLB can provide nodes with the same names. */
 function makeLift() {
   const g = group('furniture-lift-model');
   const trailer = group('trailer', g);
-  box(1.7, 0.14, 0.9, M.blue, 0, 0.3, 0, trailer);
-  box(1.5, 0.05, 0.7, M.alu, 0, 0.38, 0, trailer);
-  box(0.9, 0.06, 0.08, M.dark, 1.15, 0.3, 0, trailer);                 // drawbar (+x, toward van)
-  [-1, 1].forEach((s) => { const w = cyl(0.22, 0.22, 0.12, M.dark, -0.1, 0.22, s * 0.52, trailer, 16); w.rotation.x = Math.PI / 2; });
+  // chassis + body
+  box(1.75, 0.08, 0.7, M.dark, 0, 0.27, 0, trailer);
+  rbox(1.7, 0.22, 0.92, 0.05, M2.blueGloss, 0, 0.4, 0, trailer);
+  box(1.6, 0.04, 0.8, M.alu, 0, 0.52, 0, trailer);
+  [-1, 1].forEach((sd) => {
+    box(0.5, 0.2, 0.01, M2.chrome, -0.5, 0.4, sd * 0.466, trailer);                       // side cases
+    box(0.3, 0.16, 0.01, mat(0xe9eef6), 0.35, 0.4, sd * 0.466, trailer);
+    const w = group('wheel', trailer); w.position.set(-0.1, 0.22, sd * 0.54);
+    const t = cyl(0.22, 0.22, 0.13, M2.rubber, 0, 0, 0, w, 22); t.rotation.x = Math.PI / 2;
+    const h = cyl(0.12, 0.12, 0.14, M2.chrome, 0, 0, 0, w, 14); h.rotation.x = Math.PI / 2;
+    rbox(0.6, 0.06, 0.18, 0.03, M.dark, -0.1, 0.47, sd * 0.54, trailer);                  // mudguards
+    rbox(0.04, 0.1, 0.12, 0.02, M2.lampR, -0.88, 0.44, sd * 0.36, trailer);               // tail lights
+  });
+  // A-frame drawbar + hitch
+  rod(0.85, 0.3, -0.3, 1.5, 0.3, 0, 0.035, M.dark, trailer); rod(0.85, 0.3, 0.3, 1.5, 0.3, 0, 0.035, M.dark, trailer);
+  box(0.12, 0.06, 0.1, M.dark, 1.55, 0.3, 0, trailer);
+  // turntable under the mast
+  cyl(0.34, 0.38, 0.14, M.steel, 0, 0.58, 0, trailer, 20);
   g.userData.outriggers = [];
-  [[-0.65, -1], [-0.65, 1], [0.65, -1], [0.65, 1]].forEach(([x, s], i) => {
-    const o = group('outrigger' + i, trailer); o.position.set(x, 0.3, s * 0.52);
-    box(0.08, 0.34, 0.08, M.steel, 0, -0.17, 0, o); box(0.2, 0.03, 0.2, M.dark, 0, -0.34, 0, o);
+  [[-0.7, -1], [-0.7, 1], [0.7, -1], [0.7, 1]].forEach(([x, s], i) => {
+    const o = group('outrigger' + i, trailer); o.position.set(x, 0.3, s * 0.58);
+    box(0.09, 0.34, 0.09, M.steel, 0, -0.17, 0, o); box(0.24, 0.035, 0.24, M.dark, 0, -0.35, 0, o); cyl(0.045, 0.045, 0.1, M2.blueGloss, 0, -0.04, 0, o, 8);
     g.userData.outriggers.push(o);
   });
-  const pivot = group('mast', g); pivot.position.set(0, 0.45, 0);   // origin at base, points +y
+  // mast: origin at its base, points +Y
+  const pivot = group('mast', g); pivot.position.set(0, 0.45, 0);
   const lower = group('lower', pivot);
-  [-0.38, 0.38].forEach((x) => box(0.07, 2.4, 0.09, M.alu, x, 1.2, 0, lower));
-  for (let i = 0; i < 8; i++) box(0.76, 0.04, 0.05, M.alu, 0, 0.15 + i * 0.3, 0, lower);
-  const upper = group('upper', pivot); upper.position.z = 0.09;
-  [-0.3, 0.3].forEach((x) => box(0.06, 2.4, 0.07, M.blue, x, 1.2, 0, upper));
-  for (let i = 0; i < 8; i++) box(0.6, 0.04, 0.05, M.blue, 0, 0.15 + i * 0.3, 0, upper);
-  const platform = group('platform', g);   // origin = deck top centre
-  box(1.0, 0.06, 0.85, M.alu, 0, -0.03, 0, platform);
-  box(1.0, 0.16, 0.04, M.blue, 0, 0.08, -0.4, platform);
-  box(0.04, 0.16, 0.85, M.blue, -0.48, 0.08, 0, platform); box(0.04, 0.16, 0.85, M.blue, 0.48, 0.08, 0, platform);
-  box(0.7, 0.05, 0.5, M.steel, 0, -0.08, 0.5, platform);     // carriage arm toward the rails
+  [-0.38, 0.38].forEach((x) => { box(0.09, 2.4, 0.1, M.alu, x, 1.2, 0, lower); box(0.03, 2.4, 0.11, M.dark, x, 1.2, 0, lower); });
+  for (let i = 0; i < 8; i++) {
+    box(0.76, 0.045, 0.06, M.alu, 0, 0.15 + i * 0.3, 0, lower);
+    if (i < 7) { rod(-0.36, 0.18 + i * 0.3, 0, 0.36, 0.42 + i * 0.3, 0, 0.012, M.steel, lower); }
+  }
+  const upper = group('upper', pivot); upper.position.z = 0.1;
+  [-0.3, 0.3].forEach((x) => { box(0.07, 2.4, 0.08, M2.blueGloss, x, 1.2, 0, upper); });
+  for (let i = 0; i < 8; i++) {
+    box(0.6, 0.04, 0.05, M2.blueGloss, 0, 0.15 + i * 0.3, 0, upper);
+    if (i < 7) rod(-0.28, 0.18 + i * 0.3, 0, 0.28, 0.42 + i * 0.3, 0, 0.011, M.alu, upper);
+  }
+  box(0.7, 0.08, 0.12, M.dark, 0, 2.42, 0, upper);                                         // top cap
+  const pul = cyl(0.07, 0.07, 0.1, M2.chrome, 0, 2.38, 0.08, upper, 14); pul.rotation.z = Math.PI / 2;
+  // carriage platform: origin = deck top centre
+  const platform = group('platform', g);
+  box(1.0, 0.05, 0.85, M.alu, 0, -0.025, 0, platform);
+  for (let i = -3; i <= 3; i++) box(0.008, 0.052, 0.85, M.dark, i * 0.14, -0.025, 0, platform);   // deck grooves
+  box(1.04, 0.04, 0.04, M2.blueGloss, 0, 0.02, -0.43, platform);
+  // safety rails (front and sides) + kick plates
+  const rail = (x1, z1, x2, z2) => { rod(x1, 0.3, z1, x2, 0.3, z2, 0.016, M2.blueGloss, platform); };
+  rail(-0.5, -0.42, 0.5, -0.42); rail(-0.5, -0.42, -0.5, 0.3); rail(0.5, -0.42, 0.5, 0.3);
+  rail(-0.5, -0.42, 0.5, -0.42);
+  [[-0.5, -0.42], [0, -0.42], [0.5, -0.42], [-0.5, 0], [0.5, 0], [-0.5, 0.3], [0.5, 0.3]].forEach(([x, z]) => rod(x, 0, z, x, 0.3, z, 0.014, M2.blueGloss, platform));
+  box(1.0, 0.1, 0.012, M2.blueGloss, 0, 0.06, -0.425, platform); box(0.012, 0.1, 0.72, M2.blueGloss, -0.5, 0.06, -0.03, platform); box(0.012, 0.1, 0.72, M2.blueGloss, 0.5, 0.06, -0.03, platform);
+  // carriage arm back to the rails
+  box(0.76, 0.06, 0.5, M.steel, 0, -0.08, 0.5, platform); box(0.86, 0.1, 0.06, M.dark, 0, -0.04, 0.72, platform);
   g.userData.parts = { trailer, mast: pivot, upper, platform };
   return g;
 }
@@ -392,7 +483,7 @@ const KF = [
   { p: 0.15, t: [-4.0, 2.2, -0.5], o: [2.0, 7.5, 19.0] },
   { p: 0.30, t: [-4.0, 2.9, -0.6], o: [0.2, 12.0, 10.0] },
   { p: 0.37, t: [-2.8, 2.0, 2.0], o: [4.0, 6.0, 17.0] },
-  { p: 0.48, t: [-3.4, 2.3, 2.2], o: [6.5, 5.0, 13.5] },
+  { p: 0.48, t: [-3.4, 2.4, 2.2], o: [-4.5, 9.0, 11.5] },
   { p: 0.55, t: [-2.5, 1.8, 2.5], o: [3.0, 7.0, 16.0] },
   { p: 0.70, t: [12.0, 3.0, 0.0], o: [0.5, 11.0, 13.0] },
   { p: 0.80, t: [12.0, 3.5, -1.6], o: [0.4, 4.6, 7.4] },
