@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Habchi Express">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8f0fe"/></linearGradient></defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <ellipse cx="800" cy="760" rx="680" ry="70" fill="#1e5bd8" opacity=".08"/>
+  <path d="M120 640h1360v60a40 40 0 0 1-40 40H160a40 40 0 0 1-40-40z" fill="#cdb892"/>
+  <path d="M120 600a40 40 0 0 1 40-40h1280a40 40 0 0 1 40 40v50H120z" fill="#93c97f"/>
+  <path d="M60 690C400 650 700 700 1100 662s380-20 500-6v40c-120-14-300-24-500 10s-700-12-1040 30z" fill="#8e949d"/>
+  <g transform="translate(260 270)">
+    <rect x="0" y="130" width="360" height="220" fill="#fff" stroke="#dbe3f0" stroke-width="3"/>
+    <path d="M-30 140 180 0l210 140z" fill="#b15a43"/>
+    <rect x="50" y="190" width="70" height="70" fill="#9ec3ee"/><rect x="240" y="190" width="70" height="70" fill="#9ec3ee"/><rect x="150" y="250" width="60" height="100" fill="#b98f60"/>
+  </g>
+  <g transform="translate(980 440)">
+    <path d="M0 160V30h320l50 70v60z" fill="#fff" stroke="#dbe3f0" stroke-width="3"/>
+    <rect x="0" y="120" width="370" height="16" fill="#1e5bd8"/>
+    <text x="150" y="80" font-family="Arial, sans-serif" font-weight="800" font-size="34" fill="#1e5bd8" text-anchor="middle">Habchi Express</text>
+    <circle cx="90" cy="165" r="30" fill="#2a3140"/><circle cx="290" cy="165" r="30" fill="#2a3140"/>
+  </g>
+  <g fill="#6fb36a"><path d="M1330 520l50 110h-100z"/><path d="M110 520l50 110H60z"/></g>
+</svg>
