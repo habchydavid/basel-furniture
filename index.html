@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="de-CH" data-theme-root>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Habchi Express – Umzüge und Küchenmontage in Ettingen bei Basel</title>
+  <meta name="description" content="Habchi Express in Ettingen bei Basel: Möbeltransporte lokal, schweizweit und international, eigener Möbellift und Küchenmontage aller Marken.">
+  <meta name="theme-color" content="#1E5BD8">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "./assets/vendor/three/three.module.js",
+      "three/addons/": "./assets/vendor/three/addons/"
+  } }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Zum Inhalt springen</a>
+
+  <!-- 1. HEADER -->
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="logo" href="#top" aria-label="Habchi Express" data-slot-logo>
+        <span class="logo-text">Habchi Express</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Hauptnavigation" data-i18n-attr="aria-label:nav.label">
+        <ul>
+          <li><a href="#services" data-i18n="nav.services">Leistungen</a></li>
+          <li><a href="#furniture-lift" data-i18n="nav.lift">Möbellift</a></li>
+          <li><a href="#kitchens" data-i18n="nav.kitchens">Küchen</a></li>
+          <li><a href="#about" data-i18n="nav.about">Über uns</a></li>
+          <li><a href="#contact" data-i18n="nav.contact">Kontakt</a></li>
+        </ul>
+        <a class="btn btn-primary nav-cta" data-wa data-i18n="cta" href="#contact">Auf WhatsApp buchen</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Sprache" data-i18n-attr="aria-label:langLabel">
+        <button type="button" data-lang="de" aria-pressed="true">DE</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-i18n-attr="aria-label:nav.menu" aria-label="Menü">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 2. HERO + SCROLL STORY -->
+    <section class="story" id="story" aria-labelledby="hero-title">
+      <div class="story-pin" id="story-pin">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div class="tilt tilt-top" aria-hidden="true"></div>
+        <div class="tilt tilt-bottom" aria-hidden="true"></div>
+
+        <div class="story-ui">
+          <div class="hero-copy" id="hero-copy">
+            <p class="kicker" data-i18n="hero.kicker">Ettingen · Basel</p>
+            <h1 id="hero-title" data-i18n="hero.title">Wir bewegen Ihr Zuhause.</h1>
+            <p class="lead" data-i18n="hero.sub"></p>
+            <a class="btn btn-primary btn-lg" data-wa data-i18n="cta" href="#contact">Auf WhatsApp buchen</a>
+          </div>
+
+          <ol class="captions" id="captions">
+            <li data-beat="pack"><strong data-i18n="story.pack.title"></strong><span data-i18n="story.pack.text"></span></li>
+            <li data-beat="lift"><strong data-i18n="story.lift.title"></strong><span data-i18n="story.lift.text"></span></li>
+            <li data-beat="move"><strong data-i18n="story.move.title"></strong><span data-i18n="story.move.text"></span></li>
+            <li data-beat="install"><strong data-i18n="story.install.title"></strong><span data-i18n="story.install.text"></span></li>
+            <li data-beat="final"><strong data-i18n="story.final.title"></strong><span data-i18n="story.final.text"></span>
+              <a class="btn btn-primary" data-wa data-i18n="cta" href="#contact">Auf WhatsApp buchen</a></li>
+          </ol>
+
+          <div class="scroll-cue" id="scroll-cue" aria-hidden="true"><span data-i18n="hero.scroll">Scrollen</span><i></i></div>
+          <div class="progress" aria-hidden="true"><b id="progress-bar"></b></div>
+        </div>
+      </div>
+
+      <!-- Text description for screen readers (always present) -->
+      <div class="sr-only" id="story-sr">
+        <h2 data-i18n="story.srTitle">Beschreibung der Animation</h2>
+        <p data-i18n="story.srText"></p>
+      </div>
+
+      <!-- Reduced-motion: 5 still states; No-WebGL: poster + captions. Filled by JS. -->
+      <div class="stills" id="stills" hidden>
+        <h2 class="stills-title" data-i18n="story.stillsTitle"></h2>
+        <p class="stills-note" id="stills-note" hidden data-i18n="story.noWebgl"></p>
+        <ol class="stills-list" id="stills-list"></ol>
+      </div>
+    </section>
+
+    <!-- 3. SERVICES -->
+    <section class="section services" id="services" aria-labelledby="services-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 id="services-title" data-i18n="services.title">Leistungen</h2>
+          <p data-i18n="services.intro"></p>
+        </header>
+        <ul class="service-list" id="service-list"></ul>
+      </div>
+    </section>
+
+    <!-- 4. FURNITURE LIFT -->
+    <section class="section feature tint" id="furniture-lift" aria-labelledby="lift-title">
+      <div class="container feature-grid">
+        <div class="feature-media" data-slot="lift-feature-media" data-alt-key="lift.mediaAlt" data-icon="lift"></div>
+        <div class="feature-copy">
+          <p class="kicker" data-i18n="lift.kicker"></p>
+          <h2 id="lift-title" data-i18n="lift.title"></h2>
+          <p data-i18n="lift.text"></p>
+          <ul class="ticks" id="lift-points"></ul>
+          <a class="btn btn-primary" data-wa-service="service-furniture-lift" data-i18n="lift.cta" href="#contact"></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. KITCHEN INSTALLATION -->
+    <section class="section feature" id="kitchens" aria-labelledby="kitchen-title">
+      <div class="container feature-grid reverse">
+        <div class="feature-media-wrap">
+          <div class="feature-media" data-slot="kitchen-feature-media" data-alt-key="kitchen.mediaAlt" data-icon="kitchen"></div>
+          <div class="before-after" id="kitchen-before-after" data-slot="kitchen-before-after" hidden>
+            <img class="ba-after" alt="" loading="lazy" decoding="async">
+            <img class="ba-before" alt="" loading="lazy" decoding="async">
+            <span class="ba-tag ba-tag-before" data-i18n="kitchen.before"></span>
+            <span class="ba-tag ba-tag-after" data-i18n="kitchen.after"></span>
+            <input class="ba-range" type="range" min="0" max="100" value="50" data-i18n-attr="aria-label:kitchen.slider">
+          </div>
+        </div>
+        <div class="feature-copy">
+          <p class="kicker" data-i18n="kitchen.kicker"></p>
+          <h2 id="kitchen-title" data-i18n="kitchen.title"></h2>
+          <p data-i18n="kitchen.text"></p>
+          <ul class="ticks" id="kitchen-points"></ul>
+          <a class="btn btn-primary" data-wa-service="service-kitchen-installation" data-i18n="kitchen.cta" href="#contact"></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. GALLERY (only real photos; hidden when none) -->
+    <section class="section gallery" id="gallery" aria-labelledby="gallery-title" hidden>
+      <div class="container"><h2 id="gallery-title" data-i18n="gallery.title"></h2></div>
+      <div class="gallery-track" id="gallery-photos" data-slot="gallery-photos" tabindex="0" role="region" data-i18n-attr="aria-label:gallery.label"></div>
+    </section>
+
+    <!-- 7. ABOUT -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="container about-grid" id="about-grid">
+        <div class="about-copy">
+          <h2 id="about-title" data-i18n="about.title"></h2>
+          <p class="about-text" data-i18n="about.text"></p>
+        </div>
+        <div class="about-photo" data-slot="about-photo" data-alt-key="about.photoAlt" data-optional hidden></div>
+      </div>
+    </section>
+
+    <!-- 8. HOW BOOKING WORKS -->
+    <section class="section how tint" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <h2 id="how-title" data-i18n="how.title"></h2>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </section>
+
+    <!-- 9. CONTACT (deep blue) -->
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-grid">
+        <div class="contact-copy">
+          <h2 id="contact-title" data-i18n="contact.title"></h2>
+          <p class="lead" data-i18n="contact.intro"></p>
+          <dl class="contact-facts">
+            <div><dt data-i18n="contact.direct"></dt>
+              <dd><span class="muted-label" data-i18n="contact.whatsapp"></span><br>
+                <a class="phone" id="phone-link" href="tel:+41763493488">+41 76 349 34 88</a><br>
+                <a class="btn btn-light" id="wa-direct" data-wa data-i18n="contact.tap" href="#"></a></dd></div>
+            <div><dt data-i18n="contact.addressLabel"></dt><dd data-i18n="contact.address"></dd></div>
+            <div><dt data-i18n="contact.hoursLabel"></dt><dd data-i18n="contact.hours"></dd></div>
+          </dl>
+        </div>
+
+        <form class="request-form" id="request-form" novalidate>
+          <div class="field"><label for="f-name" data-i18n="contact.form.name"></label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="f-phone" data-i18n="contact.form.phone"></label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+          <div class="field full"><label for="f-service" data-i18n="contact.form.service"></label>
+            <select id="f-service" name="service" required></select></div>
+          <div class="field"><label for="f-from" data-i18n="contact.form.from"></label>
+            <input id="f-from" name="from" type="text" autocomplete="off"></div>
+          <div class="field"><label for="f-to" data-i18n="contact.form.to"></label>
+            <input id="f-to" name="to" type="text" autocomplete="off"></div>
+          <div class="field"><label for="f-date" data-i18n="contact.form.date"></label>
+            <input id="f-date" name="date" type="date"></div>
+          <fieldset class="field radios">
+            <legend data-i18n="contact.form.lift"></legend>
+            <label class="radio"><input type="radio" name="lift" value="yes"><span data-i18n="contact.form.yes"></span></label>
+            <label class="radio"><input type="radio" name="lift" value="no"><span data-i18n="contact.form.no"></span></label>
+          </fieldset>
+          <div class="field full"><label for="f-message" data-i18n="contact.form.message"></label>
+            <textarea id="f-message" name="message" rows="4"></textarea></div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button class="btn btn-light btn-lg full" type="submit" data-i18n="contact.form.submit"></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 10. PRIVACY NOTE -->
+    <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+      <div class="container">
+        <h2 id="privacy-title" data-i18n="privacy.title"></h2>
+        <p data-i18n="privacy.text"></p>
+        <p class="legal-links">
+          <a id="impressum" href="#impressum" data-i18n="privacy.impressum"></a> ·
+          <a id="datenschutz" href="#datenschutz" data-i18n="privacy.datenschutz"></a>
+          <span class="ph" data-i18n="privacy.placeholder"></span>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 11. FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="logo" href="#top" aria-label="Habchi Express" data-slot-logo><span class="logo-text">Habchi Express</span></a>
+      <p>© <span id="year"></span> Habchi Express, Ettingen</p>
+      <nav aria-label="Legal"><a data-legal="impressum" href="#impressum" data-i18n="privacy.impressum"></a>
+        <a data-legal="datenschutz" href="#datenschutz" data-i18n="privacy.datenschutz"></a></nav>
+      <div class="lang-switch" role="group" aria-label="Sprache" data-i18n-attr="aria-label:langLabel">
+        <button type="button" data-lang="de" aria-pressed="true">DE</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">Bitte aktivieren Sie JavaScript. Habchi Express, Ettingen – WhatsApp +41 76 349 34 88.</p></noscript>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
