@@ -257,3 +257,8 @@ html.static-story .story-pin { display: none; }
   html { scroll-behavior: auto; }
   * { animation: none !important; transition: none !important; }
 }
+
+/* lift photo is portrait: give it a taller frame so the ladder and platform stay in view */
+.feature-media[data-slot="lift-feature-media"] { aspect-ratio: 4 / 5; max-height: 78vh; }
+.feature-media[data-slot="lift-feature-media"] .slot-img { object-position: 50% 30%; }
+@media (max-width: 940px) { .feature-media[data-slot="lift-feature-media"] { aspect-ratio: 4 / 5; max-height: none; } }
