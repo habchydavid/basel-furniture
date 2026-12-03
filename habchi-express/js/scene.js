@@ -37,9 +37,9 @@ const M = {
   tape: mat(C.tape), grass: mat(C.grass), soil: mat(C.soil), road: mat(C.road, { roughness: 0.95 }),
   line: mat(C.roadLine), roof: mat(C.roof), glass: mat(C.glass, { roughness: 0.25, metalness: 0.1 }),
   glassDark: mat(C.glassDark, { roughness: 0.3 }), blue: mat(C.blue, { roughness: 0.55 }),
-  steel: mat(C.steel, { roughness: 0.4, metalness: 0.6 }), dark: mat(C.dark), stone: mat(C.stone, { roughness: 0.6 }),
+  steel: mat(C.steel, { roughness: 0.5, metalness: 0.2 }), dark: mat(C.dark), stone: mat(C.stone, { roughness: 0.6 }),
   leaf: mat(C.leaf, { flatShading: true }), leaf2: mat(C.leaf2, { flatShading: true }), trunk: mat(C.trunk),
-  sofa: mat(C.sofa), fabric: mat(C.fabric), alu: mat(0xd5dbe4, { roughness: 0.35, metalness: 0.7 }),
+  sofa: mat(C.sofa), fabric: mat(C.fabric), alu: mat(0xdde3ea, { roughness: 0.45, metalness: 0.15 }),
 };
 const WRAP = new THREE.MeshStandardMaterial({ color: 0xeaf3ff, transparent: true, opacity: 0.38, roughness: 0.15, depthWrite: false });
 
@@ -171,7 +171,7 @@ function rod(x1, y1, z1, x2, y2, z2, r, material, parent) {
 }
 const M2 = {
   rubber: mat(0x1c2029, { roughness: 0.95 }), glassV: mat(0x27406b, { roughness: 0.12, metalness: 0.3 }),
-  chrome: mat(0xe3e8ef, { roughness: 0.25, metalness: 0.85 }), vanWhite: mat(0xfafbfd, { roughness: 0.42, metalness: 0.05 }),
+  chrome: mat(0xe9edf3, { roughness: 0.4, metalness: 0.2 }), vanWhite: mat(0xfafbfd, { roughness: 0.42, metalness: 0.05 }),
   seam: mat(0xc3cad6, { roughness: 0.8 }), lampW: mat(0xfff6d8, { emissive: 0xffeeb0, emissiveIntensity: 0.5 }),
   lampR: mat(0xd94a3a, { emissive: 0x8a1a10, emissiveIntensity: 0.4 }), lampO: mat(0xf0a020, { emissive: 0x9a5a00, emissiveIntensity: 0.3 }),
   blueGloss: mat(0x1e5bd8, { roughness: 0.35, metalness: 0.15 }),
@@ -262,61 +262,68 @@ function makeVan() {
 /* Furniture lift on a trailer. Named nodes (mast, upper, outrigger*, platform) are what the
    timeline animates; a GLB can provide nodes with the same names. */
 function makeLift() {
+  // Modelled on the real Habchi Express lift: wheeled dark chassis with cable winch drums, long silver ladder
+  // with a bright blue centre track, extending upper section and a flat silver grid carriage platform.
   const g = group('furniture-lift-model');
+  const azure = mat(0x1c74d9, { roughness: 0.4, metalness: 0.2 });
+  const silver = mat(0xdfe5ec, { roughness: 0.45, metalness: 0.15 });
+  const steelDark = mat(0x3a4150, { roughness: 0.6, metalness: 0.4 });
   const trailer = group('trailer', g);
-  // chassis + body
-  box(1.75, 0.08, 0.7, M.dark, 0, 0.27, 0, trailer);
-  rbox(1.7, 0.22, 0.92, 0.05, M2.blueGloss, 0, 0.4, 0, trailer);
-  box(1.6, 0.04, 0.8, M.alu, 0, 0.52, 0, trailer);
+  // chassis frame + deck
+  box(1.9, 0.1, 0.62, steelDark, 0, 0.3, 0, trailer);
+  box(1.7, 0.05, 0.84, silver, -0.05, 0.38, 0, trailer);
   [-1, 1].forEach((sd) => {
-    box(0.5, 0.2, 0.01, M2.chrome, -0.5, 0.4, sd * 0.466, trailer);                       // side cases
-    box(0.3, 0.16, 0.01, mat(0xe9eef6), 0.35, 0.4, sd * 0.466, trailer);
-    const w = group('wheel', trailer); w.position.set(-0.1, 0.22, sd * 0.54);
-    const t = cyl(0.22, 0.22, 0.13, M2.rubber, 0, 0, 0, w, 22); t.rotation.x = Math.PI / 2;
-    const h = cyl(0.12, 0.12, 0.14, M2.chrome, 0, 0, 0, w, 14); h.rotation.x = Math.PI / 2;
-    rbox(0.6, 0.06, 0.18, 0.03, M.dark, -0.1, 0.47, sd * 0.54, trailer);                  // mudguards
-    rbox(0.04, 0.1, 0.12, 0.02, M2.lampR, -0.88, 0.44, sd * 0.36, trailer);               // tail lights
+    box(1.8, 0.08, 0.06, steelDark, 0, 0.32, sd * 0.4, trailer);
+    // twin wheels per side with dark mudguard
+    [-0.28, 0.0].forEach((wx) => {
+      const w = group('wheel', trailer); w.position.set(wx - 0.1, 0.22, sd * 0.5);
+      const t = cyl(0.22, 0.22, 0.12, M2.rubber, 0, 0, 0, w, 22); t.rotation.x = Math.PI / 2;
+      const h = cyl(0.11, 0.11, 0.13, M2.chrome, 0, 0, 0, w, 12); h.rotation.x = Math.PI / 2;
+    });
+    rbox(0.8, 0.05, 0.2, 0.025, steelDark, -0.24, 0.47, sd * 0.5, trailer);
+    rbox(0.04, 0.1, 0.12, 0.02, M2.lampR, -0.96, 0.4, sd * 0.3, trailer);
   });
+  // winch: two cable drums + motor box at the foot of the ladder
+  [-0.2, 0.2].forEach((dx) => {
+    const d = cyl(0.13, 0.13, 0.26, silver, dx, 0.66, -0.12, trailer, 18); d.rotation.z = Math.PI / 2;
+    [-0.14, 0.14].forEach((fx) => { const f = cyl(0.16, 0.16, 0.02, steelDark, dx + fx * 0.1 * 0 + (dx < 0 ? -0.14 : 0.14) * (fx < 0 ? -1 : 1), 0.66, -0.12, trailer, 18); f.rotation.z = Math.PI / 2; });
+  });
+  box(0.7, 0.14, 0.2, steelDark, 0, 0.58, 0.2, trailer);
+  box(0.3, 0.18, 0.14, azure, 0.55, 0.6, 0.2, trailer);                      // control box
   // A-frame drawbar + hitch
-  rod(0.85, 0.3, -0.3, 1.5, 0.3, 0, 0.035, M.dark, trailer); rod(0.85, 0.3, 0.3, 1.5, 0.3, 0, 0.035, M.dark, trailer);
-  box(0.12, 0.06, 0.1, M.dark, 1.55, 0.3, 0, trailer);
-  // turntable under the mast
-  cyl(0.34, 0.38, 0.14, M.steel, 0, 0.58, 0, trailer, 20);
+  rod(0.85, 0.3, -0.28, 1.55, 0.3, 0, 0.035, steelDark, trailer); rod(0.85, 0.3, 0.28, 1.55, 0.3, 0, 0.035, steelDark, trailer);
+  box(0.12, 0.06, 0.1, steelDark, 1.6, 0.3, 0, trailer);
+  // outriggers: sideways arm + leg + foot pad (leg lifts when stowed)
   g.userData.outriggers = [];
-  [[-0.7, -1], [-0.7, 1], [0.7, -1], [0.7, 1]].forEach(([x, s], i) => {
-    const o = group('outrigger' + i, trailer); o.position.set(x, 0.3, s * 0.58);
-    box(0.09, 0.34, 0.09, M.steel, 0, -0.17, 0, o); box(0.24, 0.035, 0.24, M.dark, 0, -0.35, 0, o); cyl(0.045, 0.045, 0.1, M2.blueGloss, 0, -0.04, 0, o, 8);
+  [[-0.75, -1], [-0.75, 1], [0.75, -1], [0.75, 1]].forEach(([x, s], i) => {
+    const o = group('outrigger' + i, trailer); o.position.set(x, 0.3, s * 0.45);
+    box(0.07, 0.07, 0.5, silver, 0, 0.0, s * 0.25, o);                       // arm out to the side
+    box(0.07, 0.38, 0.07, silver, 0, -0.19, s * 0.5, o); box(0.26, 0.035, 0.26, steelDark, 0, -0.39, s * 0.5, o);
     g.userData.outriggers.push(o);
   });
   // mast: origin at its base, points +Y
   const pivot = group('mast', g); pivot.position.set(0, 0.45, 0);
   const lower = group('lower', pivot);
-  [-0.38, 0.38].forEach((x) => { box(0.09, 2.4, 0.1, M.alu, x, 1.2, 0, lower); box(0.03, 2.4, 0.11, M.dark, x, 1.2, 0, lower); });
+  [-0.4, 0.4].forEach((x) => { box(0.08, 2.4, 0.1, silver, x, 1.2, 0, lower); box(0.02, 2.4, 0.11, steelDark, x * 0.99, 1.2, 0, lower); });
   for (let i = 0; i < 8; i++) {
-    box(0.76, 0.045, 0.06, M.alu, 0, 0.15 + i * 0.3, 0, lower);
-    if (i < 7) { rod(-0.36, 0.18 + i * 0.3, 0, 0.36, 0.42 + i * 0.3, 0, 0.012, M.steel, lower); }
+    box(0.8, 0.04, 0.06, silver, 0, 0.15 + i * 0.3, 0, lower);
+    if (i < 7) rod(-0.38, 0.18 + i * 0.3, 0, 0.38, 0.42 + i * 0.3, 0, 0.011, silver, lower);
   }
-  const upper = group('upper', pivot); upper.position.z = 0.1;
-  [-0.3, 0.3].forEach((x) => { box(0.07, 2.4, 0.08, M2.blueGloss, x, 1.2, 0, upper); });
-  for (let i = 0; i < 8; i++) {
-    box(0.6, 0.04, 0.05, M2.blueGloss, 0, 0.15 + i * 0.3, 0, upper);
-    if (i < 7) rod(-0.28, 0.18 + i * 0.3, 0, 0.28, 0.42 + i * 0.3, 0, 0.011, M.alu, upper);
-  }
-  box(0.7, 0.08, 0.12, M.dark, 0, 2.42, 0, upper);                                         // top cap
+  box(0.3, 2.4, 0.07, azure, 0, 1.2, 0.09, lower);                           // centre track (blue)
+  const upper = group('upper', pivot); upper.position.z = 0.12;
+  box(0.3, 2.4, 0.09, azure, 0, 1.2, 0, upper); box(0.34, 2.4, 0.02, silver, 0, 1.2, 0.05, upper);
+  [-0.15, 0.15].forEach((x) => box(0.03, 2.4, 0.11, azure, x, 1.2, 0, upper));
+  for (let i = 0; i < 8; i++) box(0.62, 0.035, 0.05, silver, 0, 0.15 + i * 0.3, -0.04, upper);
+  box(0.7, 0.07, 0.12, steelDark, 0, 2.42, 0, upper);
   const pul = cyl(0.07, 0.07, 0.1, M2.chrome, 0, 2.38, 0.08, upper, 14); pul.rotation.z = Math.PI / 2;
-  // carriage platform: origin = deck top centre
+  // carriage platform: origin = deck top centre – flat silver grid with a low frame
   const platform = group('platform', g);
-  box(1.0, 0.05, 0.85, M.alu, 0, -0.025, 0, platform);
-  for (let i = -3; i <= 3; i++) box(0.008, 0.052, 0.85, M.dark, i * 0.14, -0.025, 0, platform);   // deck grooves
-  box(1.04, 0.04, 0.04, M2.blueGloss, 0, 0.02, -0.43, platform);
-  // safety rails (front and sides) + kick plates
-  const rail = (x1, z1, x2, z2) => { rod(x1, 0.3, z1, x2, 0.3, z2, 0.016, M2.blueGloss, platform); };
-  rail(-0.5, -0.42, 0.5, -0.42); rail(-0.5, -0.42, -0.5, 0.3); rail(0.5, -0.42, 0.5, 0.3);
-  rail(-0.5, -0.42, 0.5, -0.42);
-  [[-0.5, -0.42], [0, -0.42], [0.5, -0.42], [-0.5, 0], [0.5, 0], [-0.5, 0.3], [0.5, 0.3]].forEach(([x, z]) => rod(x, 0, z, x, 0.3, z, 0.014, M2.blueGloss, platform));
-  box(1.0, 0.1, 0.012, M2.blueGloss, 0, 0.06, -0.425, platform); box(0.012, 0.1, 0.72, M2.blueGloss, -0.5, 0.06, -0.03, platform); box(0.012, 0.1, 0.72, M2.blueGloss, 0.5, 0.06, -0.03, platform);
-  // carriage arm back to the rails
-  box(0.76, 0.06, 0.5, M.steel, 0, -0.08, 0.5, platform); box(0.86, 0.1, 0.06, M.dark, 0, -0.04, 0.72, platform);
+  box(1.0, 0.04, 0.85, silver, 0, -0.02, 0, platform);
+  for (let i = -3; i <= 3; i++) box(0.012, 0.05, 0.85, steelDark, i * 0.14, -0.02, 0, platform);
+  for (let j = -2; j <= 2; j++) box(1.0, 0.05, 0.012, steelDark, 0, -0.02, j * 0.17, platform);
+  [[-0.5, 0], [0.5, 0]].forEach(([x]) => box(0.03, 0.12, 0.85, silver, x, 0.04, 0, platform));
+  box(1.03, 0.12, 0.03, silver, 0, 0.04, -0.42, platform);
+  box(0.76, 0.06, 0.5, steelDark, 0, -0.08, 0.5, platform); box(0.86, 0.1, 0.06, azure, 0, -0.04, 0.72, platform);
   g.userData.parts = { trailer, mast: pivot, upper, platform };
   return g;
 }
@@ -686,7 +693,7 @@ export async function createScene({ canvas, models = {}, mobile = false }) {
     const ext = smooth(seg(p, 0.415, 0.43)) * (1 - smooth(seg(p, 0.5, 0.5125)));       // rail extension
     if (L.mast) { L.mast.quaternion.slerpQuaternions(qStowed, qDeployed, raise); L.mast.position.copy(PIV); }
     if (L.upper) L.upper.position.y = ext * UPPER_EXT;
-    outriggers.forEach((o) => { o.position.y = lerp(0.3 + 0.28, 0.3, raise); });
+    outriggers.forEach((o) => { o.position.y = lerp(0.3 + 0.28, 0.3, raise); o.scale.z = lerp(0.2, 1, raise); });
     // transfer cycles
     const T0 = 0.43, T1 = 0.525, n = ITEMS.length, w = (T1 - T0) / n;
     const tt = clamp01((p - T0) / (T1 - T0));
